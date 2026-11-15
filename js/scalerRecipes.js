@@ -124,8 +124,28 @@ function goGetRecipe(name) {
       ['Garlic', 5, "d"]
     ];
     markdown = `One half a lemon will deliver almost exactly 20ml of lemon juice.`;
-
   }
+
+  // * Mushrooms on Toast
+  else if (name.includes("Mushrooms on Toast")) {
+    recipe = [
+      ['Mushrooms', 200, "d"],
+      ['Onion', 17, "w"],
+      ['Butter', 15, "w"],
+      ['Garlic', 5, "d"],
+      ['Thyme', 1, "d"],
+      ['Salt', 1, "d"],
+      ['Flour', 3, "d"],
+      ['Yogurt or Creme Fraiche', 20, "d"]
+    ];
+    markdown = `- Heat butter in a skillet over medium heat.
+- Add the onions and cook until translucent, about 5 minutes.
+- Add the garlic and thyme and cook for another minute.
+- Add the mushrooms and cook until they release their moisture and start to brown, about 10 minutes.
+- Sprinkle the flour over the mushrooms and stir to combine.
+- Cook for another minute. Add the yogurt or creme fraiche and stir to combine. Season with salt to taste. Serve over toast.`;
+  }
+
 
   // * Chimichurri
   else if (name.includes("Chimichurri")) {
@@ -664,7 +684,7 @@ Try a few different bread flours to see which one gives you the best result.`;
     recipe = [
       ['00 Flour', 115, "d"],
       ['Semolina Flour', 85, "d"],
-      ['Eggs', 100, "w"],
+      ['Eggs', 100, "w", 50],
       ['Salt', 3.04, "d"]
     ];
   }
