@@ -1094,6 +1094,17 @@ Alternatively, they can be baked at 350° for 15 minutes`;
       ['Salt', 2.15, "d"]
     ];
     reciPortions = 6;
+    markdown = `
+# Corn Tortillas
+## Preparatiion
+- Melt butter into hot water.*
+- Combine butter/water mixture, masa, and salt and mix together.
+- Form a ball and allow to rest for 15 minutes.
+- Knead one more time, then form into balls.
+- Press in a tortilla press and cook on a hot non-stick pan for 1-2 minutes per side.
+
+* Melting the butter into the water allows for more even distribution of the butter throughout the masa.
+`;
   }
 
   // * Masa Dumplings

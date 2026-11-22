@@ -1,0 +1,342 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Watering Week</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: today is a wide panel at the far left, the next six days run to its right as narrow
+   columns. Below 1040px the six days become a 3-up grid under a full-width today panel; below
+   640px they become stacked rows. One deliberate dark look: warm off-black, amber accent. */
+:root {
+  --bg: #16130e;
+  --panel: #201b14;
+  --rule: #3a3226;
+  --leader: #5b4f3b;
+  --text: #f0e7d6;
+  --soft: #d3c8b3;
+  --muted: #b0a48e;
+  --amber: #e3a53a;
+  --amber-dim: #7a5a22;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.5 var(--ui);
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1280px; margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; margin-bottom: 24px; }
+h1 { margin: 0; font: 500 clamp(28px, 4vw, 38px)/1.1 var(--display); letter-spacing: -0.01em; }
+.range { margin: 6px 0 0; color: var(--muted); font: 400 14px/1.4 var(--mono); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13.5px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+
+/* Markers: filled dot = water thoroughly, ring = light top-up */
+.mark { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+.mark--light { background: transparent; border: 1.5px solid var(--amber); }
+
+/* Board */
+.board { display: grid; gap: 36px; }
+.coming-title { margin: 0 0 14px; font: 600 15px/1.3 var(--ui); color: var(--soft); }
+.week { display: grid; }
+.day { min-width: 0; border-top: 1px solid var(--rule); padding-top: 14px; }
+.day-head h2 { margin: 0; font: 500 22px/1.2 var(--display); }
+.day-head .date { margin: 2px 0 0; color: var(--muted); font: 400 13px/1.4 var(--mono); }
+.day-head .count { margin: 2px 0 0; color: var(--soft); font: 400 13px/1.4 var(--mono); }
+.day-head .shift { margin: 8px 0 0; color: var(--amber); font: 500 13px/1.35 var(--ui); }
+.day-body { margin-top: 12px; }
+.chips { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.chips li { display: flex; align-items: flex-start; gap: 9px; padding: 3px 0; font-size: 14.5px; line-height: 1.35; }
+.chips .mark { margin-top: 5px; }
+.empty { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Today */
+.day--today { background: var(--panel); border: 1px solid var(--amber-dim); border-radius: 6px; padding: 22px 22px 14px; }
+.day--today .tag { margin: 0; color: var(--amber); font: 600 14px/1.3 var(--ui); letter-spacing: 0.02em; }
+.day--today h2 { margin: 4px 0 0; font: 500 clamp(34px, 4.4vw, 46px)/1.05 var(--display); letter-spacing: -0.01em; }
+.day--today .date { margin: 8px 0 0; color: var(--soft); font: 400 15px/1.4 var(--mono); }
+.day--today .meta { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.today-list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.today-list li { display: flex; align-items: baseline; gap: 8px; padding: 9px 0; }
+.pname { min-width: 0; display: block; font-size: 15.5px; line-height: 1.3; }
+.pname .sci { display: block; margin-top: 1px; color: var(--muted); font-size: 12.5px; line-height: 1.3; }
+.leader { flex: 1 1 14px; min-width: 14px; height: 0; border-bottom: 2px dotted var(--leader); transform: translateY(-4px); }
+.badge { flex: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13.5px; font-weight: 500; }
+.badge--thorough { color: var(--amber); }
+.badge--light { color: var(--soft); }
+.nothing { margin: 18px 0 8px; }
+.nothing .big { margin: 0; font: 500 22px/1.3 var(--display); }
+.nothing .next { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; }
+
+/* Notes */
+.notes { margin-top: 56px; display: grid; gap: 52px; }
+.season-notes h2 { margin: 0; font: 500 clamp(22px, 3vw, 28px)/1.2 var(--display); }
+.season-notes .when { margin: 4px 0 0; color: var(--muted); font: 400 13.5px/1.4 var(--mono); }
+.season-body { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+.season-body h3 { margin: 0 0 10px; font: 600 15px/1.3 var(--ui); color: var(--text); }
+.tips { list-style: none; margin: 0; padding: 0; }
+.tips li { padding: 12px 0; border-top: 1px dotted var(--leader); color: var(--soft); font-size: 14.5px; }
+.tips li strong { display: block; margin-bottom: 2px; color: var(--text); font-weight: 600; }
+.plant-notes { display: grid; gap: 22px 32px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.pn { min-width: 0; padding-top: 12px; border-top: 1px dotted var(--leader); }
+.pn p { margin: 0; }
+.pn .pn-name { margin-bottom: 2px; color: var(--text); font-weight: 600; font-size: 15px; }
+.pn .pn-body { color: var(--soft); font-size: 14.5px; }
+
+/* Responsive: today is always a full-width hero above the other days.
+   The six days run six across, fold to three, then stack as rows on phones. */
+.week { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+.today-list { column-gap: 36px; }
+@media (min-width: 760px) {
+  .today-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1040px) {
+  .day--today { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 48px; align-items: start; padding: 26px 28px; }
+  .today-list { margin-top: 0; }
+  .nothing { margin: 0; }
+}
+@media (max-width: 919.98px) {
+  .week { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 20px; }
+}
+@media (max-width: 639.98px) {
+  .board { gap: 28px; }
+  .week { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .day--today { padding: 18px 16px 8px; }
+  .day:not(.day--today) { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 12px; padding-block: 14px; }
+  .day:not(.day--today) .day-body { margin-top: 0; }
+  .top { align-items: flex-start; }
+}
+@media (min-width: 900px) {
+  .season-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 48px; }
+}
+</style>
+
+<main class="wrap">
+  <header class="top">
+    <div>
+      <h1>Watering week</h1>
+      <p class="range" id="range"></p>
+    </div>
+    <ul class="legend" aria-label="Legend">
+      <li><span class="mark" aria-hidden="true"></span>Water thoroughly</li>
+      <li><span class="mark mark--light" aria-hidden="true"></span>Light top-up, only if the soil is dry</li>
+    </ul>
+  </header>
+  <section class="board" id="board" aria-label="Watering schedule, today and the next six days"></section>
+  <section class="notes" id="notes" aria-label="Notes"></section>
+</main>
+
+<script>
+(function () {
+  var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MON_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* Each string is Monday to Sunday: W = water thoroughly, L = light top-up if dry, . = skip */
+  var PLANTS = [
+    { name: 'Chocolate vine', sci: 'Akebia quinata', spring: 'W..W..W', summer: 'W.W.W.W', autumn: 'W..W...', winter: '...W...' },
+    { name: "Cedrus 'Feelin' Blue'", sci: 'Cedrus deodara', spring: 'W....W.', summer: 'W..W..W', autumn: 'W....W.', winter: '......L' },
+    { name: 'Palm', sci: 'Trachycarpus or Chamaerops', spring: 'W..W..W', summer: 'W.W.W.W', autumn: 'W..W...', winter: '...W...' },
+    { name: 'Olive tree', sci: 'Olea europaea', spring: 'W......', summer: 'W..W...', autumn: 'W......', winter: '......L' },
+    { name: 'Dwarf conifer', sci: 'Chamaecyparis or Thuja', spring: 'W...W..', summer: 'W..W..W', autumn: 'W...W..', winter: '...W...' },
+    { name: 'Corkscrew hazel', sci: "Corylus avellana 'Contorta'", spring: 'W..W..W', summer: 'W.W.W..', autumn: 'W......', winter: '.......' },
+    { name: 'Sophora or eucalyptus', sci: 'Sophora prostrata', spring: 'W...W..', summer: 'W..W..W', autumn: 'W...W..', winter: '.....W.' },
+    { name: 'Japanese maple', sci: 'Acer palmatum', spring: 'W.W.W.L', summer: 'WW.WW.W', autumn: 'W..W..L', winter: '...W...' },
+    { name: "Maple 'Ukigumo'", sci: "Acer palmatum 'Ukigumo'", spring: 'W.W.W.L', summer: 'WW.WW.W', autumn: 'W..W..L', winter: '...W...' },
+    { name: 'Passiflora', sci: 'Passiflora caerulea', spring: 'W..W..W', summer: 'W.W.W.W', autumn: 'W..W...', winter: '......L' }
+  ];
+
+  var NOTES = {
+    spring: {
+      tips: [
+        ['After rain, skip a cycle.', 'Always check soil moisture at 3–4 cm depth before watering. The finger test beats any fixed calendar.'],
+        ['Morning is best.', 'Water early so foliage dries before nightfall, reducing fungal risk. This matters most for the palm.'],
+        ['Potted plants dry out faster.', 'Containers lose moisture much more quickly than open ground. Increase frequency as temperatures climb into June.'],
+        ['Watch the maples.', 'They are the most demanding plants here. Wilting or crispy leaf edges are the first signs they need more water.']
+      ],
+      plants: [
+        ['Olive tree', 'Very drought-tolerant, so once per week is plenty in spring. Let the top 3–4 cm of soil dry out between waterings. Overwatering encourages root rot.'],
+        ['Both Japanese maples', "Most moisture-hungry of the group, especially in containers. Check soil daily in warm spells. The 'Ukigumo' variegation can scorch if roots ever fully dry out."],
+        ['Palm', 'Confirm drainage holes are clear before watering. Standing water causes bud rot, which may explain any browning frond tips.'],
+        ["Cedrus 'Feelin' Blue'", 'Once established, very drought-tolerant. In spring, once every 5–7 days is enough. Water deeply but infrequently to encourage deep rooting.'],
+        ['Passiflora', 'Waking up fast in spring, so water every 3 days as new growth pushes. Ensure good drainage, since soggy roots in cool spring soil can cause rot. Begin feeding once growth is established.']
+      ]
+    },
+    summer: {
+      tips: [
+        ['Water early morning.', 'Heat and evaporation are extreme. Watering at dawn minimises loss and reduces leaf scorch risk.'],
+        ['Check containers daily.', 'Pots can dry out within 24 hours during a heatwave. Feel the soil before every session.'],
+        ['Shield the maples.', 'Move potted maples to partial shade or add temporary shade cloth. They suffer most in direct July–August sun.'],
+        ["Don't let the palm dry out.", 'Sustained summer heat combined with dry roots significantly increases bud rot risk.']
+      ],
+      plants: [
+        ['Both Japanese maples', 'Peak demand season. Water almost daily and mist foliage in the evening during heat waves above 35 °C. Never let roots dry completely.'],
+        ['Olive tree', 'Still drought-tolerant but will stress without twice-weekly watering in July–August heat. Yellow leaves may indicate overwatering.'],
+        ['Cedrus and Sophora', 'Reasonably heat-tolerant once established, but potted specimens need more attention. Water deeply every 3 days rather than shallowly every day.'],
+        ['Corkscrew hazel', 'Semi-dormant in summer heat but keep roots moist, every 2 days in containers. Wilting leaves signal water stress immediately.'],
+        ['Passiflora', 'Vigorous and thirsty in summer. Water every 2 days and never let the soil fully dry out. Peak flowering season, and consistent moisture supports bud set. Mulch the base if in the ground.']
+      ]
+    },
+    autumn: {
+      tips: [
+        ['Reduce gradually.', "Taper watering as temperatures fall. Don't cut off abruptly, since plants still need moisture while leaves are on."],
+        ['After leaf drop, ease off.', 'Deciduous plants (maples, hazel) need very little water once bare. Focus effort on evergreens.'],
+        ['Watch for autumn rain.', "October and November can be quite wet. Skip sessions after significant rainfall."],
+        ['Prepare pots for winter.', 'Move frost-sensitive containerised plants to sheltered spots before November frosts arrive.']
+      ],
+      plants: [
+        ['Both Japanese maples', 'Autumn colour is spectacular but needs consistent moisture through September. Once leaves drop in October–November, reduce to once a week.'],
+        ['Palm', "Keep watering through autumn, as palms don't truly go dormant. Stop only if temperatures drop near freezing, and protect the crown with fleece."],
+        ['Corkscrew hazel', 'Produces catkins in late autumn before going dormant. Water once a week until leaves fall, then suspend until spring.'],
+        ['Olive tree', 'Once a week in September, then every 10–14 days in October–November. Ensure excellent drainage before winter rain sets in.'],
+        ['Passiflora', 'Still flowering into October, so keep watering twice a week through September. As temperatures drop below 10 °C, reduce to once a week. Cut back stems in late autumn and protect roots with mulch before first frost.']
+      ]
+    },
+    winter: {
+      tips: [
+        ['Dormancy means minimal water.', 'Most plants are resting. Overwatering in winter causes root rot more than in any other season.'],
+        ['Never water frozen soil.', 'If the top layer of compost is frozen, skip the session. Water cannot reach roots and risks ice damage.'],
+        ['Evergreens still need checks.', 'Cedrus, dwarf conifer, palm and olive are not fully dormant. Check soil monthly and water lightly if bone dry.'],
+        ['Protect the palm crown.', 'Wrap the growing tip in horticultural fleece during hard frosts (below −5 °C). A dry crown survives cold far better than a wet one.']
+      ],
+      plants: [
+        ['Corkscrew hazel', 'Fully dormant. Skip watering entirely unless there has been no rain for 3+ weeks and the soil is completely dry.'],
+        ['Palm', 'Cold-hardy, but the pot must never waterlog. Check drainage holes are clear before any winter rain. Water only if the compost is dry 5 cm down.'],
+        ['Both Japanese maples', 'Dormant and bare. Water only once a week to prevent complete root desiccation, especially if the pot is under an overhang sheltered from rain.'],
+        ['Olive tree', 'Nearly dormant. Check the soil fortnightly and water only if clearly dry. Ensure the pot drains freely, because standing water in winter is fatal.'],
+        ['Passiflora', 'Hardy to around −10 °C, but the roots need protection in pots. Keep nearly dry, check every 2 weeks and water only if the compost is bone dry. Wrap the pot in fleece during hard frosts. Do not cut back until spring.']
+      ]
+    }
+  };
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function weekdayIndex(d) { return (d.getDay() + 6) % 7; }
+  function seasonOf(d) {
+    var m = d.getMonth();
+    if (m === 11 || m <= 1) return 'winter';
+    if (m <= 4) return 'spring';
+    if (m <= 7) return 'summer';
+    return 'autumn';
+  }
+  function dueOn(d) {
+    var s = seasonOf(d), i = weekdayIndex(d), out = [];
+    PLANTS.forEach(function (p) {
+      var c = p[s].charAt(i);
+      if (c === 'W' || c === 'L') out.push({ p: p, c: c });
+    });
+    out.sort(function (a, b) { return (a.c === 'L') - (b.c === 'L'); });
+    return out;
+  }
+  function plural(n) { return n + ' ' + (n === 1 ? 'plant' : 'plants'); }
+  function mark(c) {
+    return '<span class="mark' + (c === 'L' ? ' mark--light' : '') + '" aria-hidden="true"></span>';
+  }
+  function longDate(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+
+  function todayHtml(d, due, season, days, dues) {
+    var head = '<div class="today-head"><p class="tag">Today</p>' +
+      '<h2>' + DAYS[weekdayIndex(d)] + '</h2>' +
+      '<p class="date">' + longDate(d) + '</p>' +
+      '<p class="meta">' + (due.length ? plural(due.length) + ' to water' : 'No watering') + ' · ' + cap(season) + ' schedule</p></div>';
+    var body;
+    if (due.length) {
+      body = '<ul class="today-list">' + due.map(function (x) {
+        var light = x.c === 'L';
+        return '<li><span class="pname">' + x.p.name + '<span class="sci">' + x.p.sci + '</span></span>' +
+          '<span class="leader" aria-hidden="true"></span>' +
+          '<span class="badge ' + (light ? 'badge--light' : 'badge--thorough') + '">' + mark(x.c) + (light ? 'Light top-up' : 'Water thoroughly') + '</span></li>';
+      }).join('') + '</ul>';
+    } else {
+      var next = '';
+      for (var i = 1; i < dues.length; i++) {
+        if (dues[i].length) {
+          next = '<p class="next">Next watering is ' + DAYS[weekdayIndex(days[i])] + ' ' + longDate(days[i]) + ' (' + plural(dues[i].length) + ').</p>';
+          break;
+        }
+      }
+      if (!next) next = '<p class="next">Nothing is due in the next six days either.</p>';
+      body = '<div class="nothing"><p class="big">Nothing to water today.</p>' + next + '</div>';
+    }
+    return '<article class="day day--today">' + head + body + '</article>';
+  }
+
+  function compactHtml(d, due, season, shift) {
+    var items = due.length
+      ? '<ul class="chips">' + due.map(function (x) {
+          return '<li>' + mark(x.c) + '<span>' + x.p.name + (x.c === 'L' ? '<span class="sr"> (light top-up)</span>' : '') + '</span></li>';
+        }).join('') + '</ul>'
+      : '<p class="empty">Nothing to water</p>';
+    return '<article class="day"><header class="day-head">' +
+      '<h2>' + SHORT[weekdayIndex(d)] + '</h2>' +
+      '<p class="date">' + d.getDate() + ' ' + MON_SHORT[d.getMonth()] + '</p>' +
+      (due.length ? '<p class="count">' + plural(due.length) + '</p>' : '') +
+      (shift ? '<p class="shift">' + cap(season) + ' schedule starts</p>' : '') +
+      '</header><div class="day-body">' + items + '</div></article>';
+  }
+
+  function notesHtml(season, from) {
+    var n = NOTES[season];
+    return '<section class="season-notes"><h2>' + cap(season) + ' notes</h2>' +
+      (from ? '<p class="when">From ' + longDate(from) + '</p>' : '') +
+      '<div class="season-body"><div><h3>Tips</h3><ul class="tips">' +
+      n.tips.map(function (t) { return '<li><strong>' + t[0] + '</strong>' + t[1] + '</li>'; }).join('') +
+      '</ul></div><div><h3>Plant notes</h3><div class="plant-notes">' +
+      n.plants.map(function (p) { return '<div class="pn"><p class="pn-name">' + p[0] + '</p><p class="pn-body">' + p[1] + '</p></div>'; }).join('') +
+      '</div></div></div></section>';
+  }
+
+  function rangeText(a, b) {
+    var ya = a.getFullYear(), yb = b.getFullYear();
+    if (ya !== yb) return longDate(a) + ' ' + ya + ' – ' + longDate(b) + ' ' + yb;
+    if (a.getMonth() === b.getMonth()) return a.getDate() + ' – ' + b.getDate() + ' ' + MONTHS[a.getMonth()] + ' ' + ya;
+    return a.getDate() + ' ' + MON_SHORT[a.getMonth()] + ' – ' + b.getDate() + ' ' + MON_SHORT[b.getMonth()] + ' ' + ya;
+  }
+
+  function render(now) {
+    var y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+    var days = [], dues = [], i;
+    for (i = 0; i < 7; i++) { days.push(new Date(y, m, d + i)); dues.push(dueOn(days[i])); }
+
+    document.getElementById('range').textContent = rangeText(days[0], days[6]);
+
+    var week = '';
+    for (i = 1; i < 7; i++) {
+      var s = seasonOf(days[i]);
+      week += compactHtml(days[i], dues[i], s, s !== seasonOf(days[i - 1]));
+    }
+    document.getElementById('board').innerHTML =
+      todayHtml(days[0], dues[0], seasonOf(days[0]), days, dues) +
+      '<div class="coming"><h2 class="coming-title">Next six days</h2><div class="week">' + week + '</div></div>';
+
+    var seasons = [], notes = '';
+    for (i = 0; i < 7; i++) {
+      var se = seasonOf(days[i]);
+      if (seasons.indexOf(se) === -1) { seasons.push(se); notes += notesHtml(se, i === 0 ? null : days[i]); }
+    }
+    document.getElementById('notes').innerHTML = notes;
+  }
+
+  var shown = null;
+  function tick() {
+    var n = new Date();
+    var key = n.getFullYear() + '-' + n.getMonth() + '-' + n.getDate();
+    if (key !== shown) { shown = key; render(n); }
+  }
+  tick();
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
+})();
+</script>
+
+</body></html>
