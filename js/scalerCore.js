@@ -257,16 +257,6 @@ function changeRecipe(isItResetting) {
     whichRecipe = chosen.options[chosen.selectedIndex].innerHTML;
   }
 
-  // If the user hasn't chosen a recipe, let them know, reset the dropdown, and exit this function.
-  // if (!suppressAlerts) {
-  //   if (whichRecipe.includes("Choose") || whichRecipe.includes("BREADS") || whichRecipe.includes("DRESSINGS") || whichRecipe.includes("PASTAS") || whichRecipe.includes("SAUCES") || whichRecipe.includes("OTHER") || whichRecipe.includes("DRINKS") || whichRecipe.includes("RICES") || whichRecipe.includes("SIDES")) {
-  //     alert("That's a category. Please choose a recipe from the dropdown.");
-  //     chosen.selectedIndex = 0;
-  //     return;
-  //   }
-  // }
-
-
   //* Ask recipes.js for the data for this recipe name.
   const recipeData = goGetRecipe(whichRecipe);
 
@@ -477,7 +467,6 @@ function makeTable() { // Make the table rows for the ingredients. We have to do
 
 function showRecipe(params) {
   let theRecipeString = "";
-  // if (whichRecipe != undefined && whichRecipe != "Reset") {
   if (whichRecipe != "Reset") {
     //* Output the recipe to the recipe steps area
     // First, clear it out by putting in ONLY the recipe name but even before that, strip out the spaces
@@ -923,31 +912,6 @@ function colorSyncedFields() {
     }
     updateSyncButton();
   }
-
-
-  // let syncableElement = document.getElementById("syncable" + index);
-  // let syncableElementImp = document.getElementById("syncableImp" + index);
-  // let syncableElementTtl = document.getElementById("youWantRow" + index);
-  // let syncableElement = document.getElementById("row" + checked1);
-
-  // let syncableElementImp = document.getElementById("syncableImp" + index);
-  // let syncableElementTtl = document.getElementById("youWantRow" + index);
-  // if (synced) {
-  // syncedColor = "#7c99d399";
-  // } else {
-  // syncedColor = "#24344266";
-  // syncedColor = "";
-  // }
-  // syncableElement.style.backgroundColor = syncedColor;
-  // syncableElementImp.style.backgroundColor = syncedColor;
-  // syncableElementTtl.style.backgroundColor = syncedColor;
-
-  // if (document.getElementById("rowcheck" + index).checked) {
-  //   document.getElementById("row" + index).style.backgroundColor = "#79588fdd";
-  // } else {
-  //   document.getElementById("row" + index).style.backgroundColor = "";
-  // }
-  // }
 }
 
 // Grab the specified scale amount and Update the multiplied values in the RS fields along with locao storage equivalents
@@ -1306,16 +1270,6 @@ function getValues(getPut, rowCount) {
   }
 }
 
-// Here for sentimental value. This will strip tab characters from the text window if it is used as "scratch" space for a recipe being converter
-function noTabs() {
-  theString = document.getElementById("origRecipe").value;
-
-  while (theString.search("\t") > 0) {
-    let temp = theString.replace("\t", "");
-    theString = temp;
-  }
-  document.getElementById("origRecipe").value = theString;
-}
 
 //* If all else fails, turn it off and back on again.
 function resetAll() {
@@ -1791,25 +1745,30 @@ function makeRecCards(params) {
   //* Set up the recipe grid before the steps are covered in the loop.
   //! This is a one-time definition
 
-  let htmlContent2 = `<!--RECIPE GRID-- >
+  let htmlContent, htmlContent2 = `<!--RECIPE GRID -->
             <main class="recipe-grid">`;
 
-  let itemsCount = document.getElementById("recipeSelect").length;
-  for (let x = 1; x < itemsCount; x++) {
-    document.getElementById("recipeSelect").selectedIndex = x;
-    changeRecipe();
 
-    recipeName = whichRecipe.replace("&nbsp;&nbsp;", "");
-    let originalRecipeName = recipeName;
-    recipeName = recipeName.replaceAll("-", "");
 
-    if (originalRecipeName.includes("--")) {
-      recipeIndex += `</ul></div><div class="toc__category"><p class="toc__category-label">${recipeName}</p><ul class="toc__list">`;
-    } else {
-      recipeIndex += `<li><a href="#${recipeName}">${recipeName}</a></li>`;
+  // * We need to differentiate between "card" generation and "This current recipe" generation
+  if (params != 1) {
 
-      //* Create the recipe card and set up the ingredients list for this recipe before the steps are covered in the loop.
-      htmlContent2 += `<!-- ${recipeName} -->
+    let itemsCount = document.getElementById("recipeSelect").length;
+    for (let x = 1; x < itemsCount; x++) {
+      document.getElementById("recipeSelect").selectedIndex = x;
+      changeRecipe();
+
+      recipeName = whichRecipe.replace("&nbsp;&nbsp;", "");
+      let originalRecipeName = recipeName;
+      recipeName = recipeName.replaceAll("-", "");
+
+      if (originalRecipeName.includes("--")) {
+        recipeIndex += `</ul></div><div class="toc__category"><p class="toc__category-label">${recipeName}</p><ul class="toc__list">`;
+      } else {
+        recipeIndex += `<li><a href="#${recipeName}">${recipeName}</a></li>`;
+
+        //* Create the recipe card and set up the ingredients list for this recipe before the steps are covered in the loop.
+        htmlContent2 += `<!-- ${recipeName} -->
               <article class="recipe-card" id="${recipeName}">
                 <div class="recipe-card__header">
                   <h2 class="recipe-card__title">${recipeName}</h2>
@@ -1818,39 +1777,70 @@ function makeRecCards(params) {
                   <p class="recipe-section-label">Ingredients</p>
                   <ul class="ingredients-list">`;
 
-      // * Loop through the ingredients for this recipe and add them to the ingredients list before the steps are covered in the loop.
-      for (let i = 0; i < recipe.length; i++) {
-        htmlContent2 += `<li>${recipe[i][1]}g ${recipe[i][0]}</li>`;
-      }
-      // * Close the ingredients list and set up the "Method" steps for this recipe before the steps are covered in the loop.
-      htmlContent2 += `
+        // * Loop through the ingredients for this recipe and add them to the ingredients list before the steps are covered in the loop.
+        for (let i = 0; i < recipe.length; i++) {
+          htmlContent2 += `<li>${recipe[i][1]}g ${recipe[i][0]}</li>`;
+        }
+        // * Close the ingredients list and set up the "Method" steps for this recipe before the steps are covered in the loop.
+        htmlContent2 += `
                   </ul>
                 </div>
               </article>`
+      }
+
+      recipeIndex += `</div>
+  </nav>
+  
+  <!-- RECIPE GRID -->
+  <main class="recipe-grid">
+  `; // Close the final category in the TOC
+      // * Close the recipe grid and finalize the HTML content before opening it in a new window for printing.
+      htmlContent = htmlHeader + htmlContent2 + `
+  <!-- </article> -->
+  </main>
+  </body>
+  </html>`;
     }
-  }
-  recipeIndex += `</div>
-          </nav>
-
-          <!-- RECIPE GRID -->
-          <main class="recipe-grid">
-            `; // Close the final category in the TOC
-  // * Close the recipe grid and finalize the HTML content before opening it in a new window for printing.
-  let htmlContent = htmlHeader + recipeIndex + htmlContent2 + `
-            <!-- </article> -->
-        </main>
-      </body>
-</html > `;
-
-  const newWindow = window.open('', '_blank');
-  if (newWindow) {
-    newWindow.document.write(htmlContent);
-    newWindow.document.close(); // Ensures styles and scripts are applied
   } else {
+    //* There was a 1 in the parameters which means we're only spitting out the current, live recipe
+    let htmlContent2 = `<!--RECIPE GRID -->
+            <main class="recipe-grid">
+            <ul class="ingredients-list">`;
+
+    for (let i = 0; i < recipe.length; i++) {
+      htmlContent2 += `<li>${recipe[i][1]}g ${recipe[i][0]}</li>`;
+    }
+    // * Close the ingredients list and set up the "Method" steps for this recipe before the steps are covered in the loop.
+    htmlContent2 += `
+    </ul>
+    </div>
+    </article>
+    </main>
+    </body>
+    </html>`;
+
+    let recipeData = goGetRecipe(whichRecipe);
+    markdown = recipeData.markdown ?? "";
+
+    let theRecipeString = marked.parse(markdown);
+
+    htmlContent = htmlHeader + htmlContent2 + theRecipeString;
+  }
+  console.log(htmlContent2);
+  console.log(whichRecipe);
+  console.log(htmlContent);
+
+  // Open the generated HTML in a new tab via a Blob URL (replaces deprecated document.write)
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const newWindow = window.open(url, '_blank');
+  if (newWindow) {
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // Free memory once the tab has loaded
+  } else {
+    URL.revokeObjectURL(url);
     alert("Popup blocked! Please allow popups for this site.");
   }
 }
-
 
 
 // * This function generates recipe cards for all recipes in the dropdown and opens them in a new window for printing.
@@ -1860,7 +1850,7 @@ function makeJson(params) {
   recipePrint = true; // Set to true to print the recipe in a new window
 
   let htmlContent = `
-    < !DOCTYPE html >
+    <!DOCTYPE html>
       <html lang="en">
         <head>
           <meta charset="UTF-8">
@@ -1932,11 +1922,14 @@ function makeJson(params) {
       </html>
   `;
 
-  const newWindow = window.open('', '_blank');
+  // Open the generated HTML in a new tab via a Blob URL (replaces deprecated document.write)
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const newWindow = window.open(url, '_blank');
   if (newWindow) {
-    newWindow.document.write(htmlContent);
-    newWindow.document.close(); // Ensures styles and scripts are applied
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // Free memory once the tab has loaded
   } else {
+    URL.revokeObjectURL(url);
     alert("Popup blocked! Please allow popups for this site.");
   }
 }
