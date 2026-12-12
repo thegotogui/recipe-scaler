@@ -1084,6 +1084,20 @@ Alternatively, they can be baked at 350° for 15 minutes`;
     ];
   }
 
+  // * Potato Skins
+  else if (name.includes("Potato Skins")) {
+    recipe = [
+      ['Potato', 30, "d"],
+      ['Oil', 10, "d"],
+      ['Salt', 5, "d"]
+    ];
+    markdown = `
+# Potato Skins
+## Preparatiion
+- Coat skins in oil and dust with salt.
+- Bake at 320°F (convection) for 15 minutes until crispy.`
+  }
+
   // * Tortillas
   else if (name.includes("Tortillas") && !name.includes("Sonoran")) {
     recipe = [

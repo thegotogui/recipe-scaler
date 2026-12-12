@@ -1808,7 +1808,7 @@ function makeRecCards(params) {
             <ul class="ingredients-list">`;
 
     for (let i = 0; i < recipe.length; i++) {
-      htmlContent2 += `<li>${recipe[i][1]}g ${recipe[i][0]}</li>`;
+      htmlContent2 += `<li>${rs[i].toFixed(1)}g ${recipe[i][0]}</li>`;
     }
     // * Close the ingredients list and set up the "Method" steps for this recipe before the steps are covered in the loop.
     htmlContent2 += `
@@ -1826,9 +1826,9 @@ function makeRecCards(params) {
 
     htmlContent = htmlHeader + htmlContent2 + theRecipeString;
   }
-  console.log(htmlContent2);
-  console.log(whichRecipe);
-  console.log(htmlContent);
+  // console.log(htmlContent2);
+  // console.log(whichRecipe);
+  // console.log(htmlContent);
 
   // Open the generated HTML in a new tab via a Blob URL (replaces deprecated document.write)
   const blob = new Blob([htmlContent], { type: 'text/html' });
