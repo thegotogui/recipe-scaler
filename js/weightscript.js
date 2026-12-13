@@ -916,29 +916,47 @@ function rippleDown(deltaIndex) {
 }
 
 function analyzeChecks(which) {
-    // let latch = document.getElementById("newDistEnable" + which.toFixed(0)).checked;
-    // let state, checkColor;
-    let checkColor;
+    let latch = false;
+    if (which != 0) {
+        latch = document.getElementById("newDistEnable" + which.toFixed(0)).checked;
+    }
 
     for (let index = 1; index <= 6; index++) {
         if (index < which) {
-            checkColor = "#FFF";
             document.getElementById("newDistEnable" + index).checked = true;
         }
 
         if (index > which) {
-            checkColor = "#666";
             document.getElementById("newDistEnable" + index).checked = false;
+        }
+    }
+
+    colorizeChecks();
+    if (which != 0) {
+        newDist();
+    }
+}
+
+function colorizeChecks(params) {
+    let checkColor;
+
+    for (let index = 1; index <= 6; index++) {
+        if (document.getElementById("newDistEnable" + index).checked == true) {
+            checkColor = "#FFF";
+        } else {
+            checkColor = "#666";
         }
         document.getElementById("newDistIn" + index).style.color = checkColor;
     }
 
-    newDist();
 }
 
 function newDist() {
     // First, erase values in all fields
     blankIt(0);
+
+    // Colorize the fields based on which checkboxes are checked
+    colorizeChecks();
 
     // Reset the total of the values
     let theSum = 0;
@@ -950,10 +968,10 @@ function newDist() {
     // Load values into an array while keeping a running total
     for (let index = 1; index <= 6; index++) {
         // Grab the respective values from the input fields.
-        let temp = Number(document.getElementById("newDistIn" + index).value);
+        let fieldValue = Number(document.getElementById("newDistIn" + index).value);
 
         // If either or both of the first two fields are zero or blank, then turn them BOTH red and shut it all down
-        if (index < 3 && temp == 0) {
+        if (index < 3 && fieldValue == 0) {
             document.getElementById("newDistIn1").style.background = "red";
             document.getElementById("newDistIn2").style.background = "red";
             poisonPill = true;
@@ -962,8 +980,8 @@ function newDist() {
         // If this column is checked, push the values into the end of the array
         let latch = document.getElementById("newDistEnable" + index).checked;
         if (latch) {
-            values.push(temp);
-            theSum += temp;
+            values.push(fieldValue);
+            theSum += fieldValue;
             // Color the backgrounds appropriately
             document.getElementById("newDistIn1").style.background = "#1e242e";
             document.getElementById("newDistIn2").style.background = "#1e242e";
@@ -988,9 +1006,6 @@ function newDist() {
         // get the index of the max and min positions
         let maxIndex = values.indexOf(theMax);
         let minIndex = values.indexOf(theMin);
-
-        // This variable defines the spaces that are used in the console log to summarize what
-        let spacers = "      ";
 
         // Set a counter to parse through all values
         for (let index = 0; index < 5; index++) {
