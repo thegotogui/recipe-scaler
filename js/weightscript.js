@@ -995,7 +995,7 @@ function newDist() {
     // If poisonPill is NOT true, proceed as usual
     if (!poisonPill) {
 
-        // Calculate the average
+        // Calculate the average and display it in the appropriate field
         theAverage = theSum / values.length;
         document.getElementById("averageVal").value = theAverage.toFixed(2);
 
@@ -1003,9 +1003,16 @@ function newDist() {
         theMax = Math.max(...values);
         theMin = Math.min(...values);
 
-        // get the index of the max and min positions
+        // Get the index of the max and min positions
         let maxIndex = values.indexOf(theMax);
         let minIndex = values.indexOf(theMin);
+
+        // First, hide all of the boxes that will be used to display the distribution values. They will be displayed as needed.
+        for (let index = 1; index <= 6; index++) {
+            for (let row = 1; row <= 5; row++) {
+                document.getElementById("newDistOp" + row + index).style.display = "none";
+            }
+        }
 
         // Set a counter to parse through all values
         for (let index = 0; index < 5; index++) {
@@ -1033,14 +1040,14 @@ function newDist() {
                 // set the SUBTRACTIVE field value and color code the text accordingly
                 document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).value = (-1 * tempOffset).toFixed(2);
                 document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).style.color = "red";
+                document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).style.display = "block";
 
                 // Set the ADDITIVE field value and color code the text accordingly
                 document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).value = tempOffset.toFixed(2);
                 document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).style.color = "green";
+                document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).style.display = "block";
             } else {
-                // if (offsetIndex < 6) {
                 document.getElementById("distRow" + offsetIndex).style.display = "none";
-                // }
             }
 
             let x1 = values[maxIndex].toFixed(2);
