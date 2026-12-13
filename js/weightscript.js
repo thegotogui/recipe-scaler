@@ -932,12 +932,12 @@ function analyzeChecks(which) {
     }
 
     colorizeChecks();
-    if (which != 0) {
-        newDist();
-    }
+    newDist();
 }
 
-function colorizeChecks(params) {
+// Colorize the input fields based on which checkboxes are checked.
+// This happens independently of the newDist() function so that the colorization can be updated without recalculating the distribution.
+function colorizeChecks() {
     let checkColor;
 
     for (let index = 1; index <= 6; index++) {
@@ -1039,13 +1039,13 @@ function newDist() {
 
                 // set the SUBTRACTIVE field value and color code the text accordingly
                 document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).value = (-1 * tempOffset).toFixed(2);
-                document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).style.color = "red";
                 document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).style.display = "block";
+                document.getElementById("newDistOp" + offsetIndex + offsetMaxIndex).style.color = "red";
 
                 // Set the ADDITIVE field value and color code the text accordingly
                 document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).value = tempOffset.toFixed(2);
-                document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).style.color = "green";
                 document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).style.display = "block";
+                document.getElementById("newDistOp" + offsetIndex + offsetMinIndex).style.color = "green";
             } else {
                 document.getElementById("distRow" + offsetIndex).style.display = "none";
             }
